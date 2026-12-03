@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>熱血魔塔：傳奇鍛造 3.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-border: #8a6d3b;
+            --gold-bright: #e5b84b;
+            --bg-dark: #090706;
+        }
+        body {
+            font-family: 'Inter', 'Noto Serif TC', sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(145, 28, 18, 0.24) 0%, transparent 55%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 6px);
+            color: #e7e5e4;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-legend { font-family: 'Noto Serif TC', serif; }
+
+        /* 傳奇暗金面板 */
+        .legend-panel {
+            background: linear-gradient(180deg, #1c1815 0%, #100d0b 100%);
+            border: 1px solid #5c4829;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85), 0 4px 14px rgba(0, 0, 0, 0.65);
+        }
+        .legend-btn {
+            background: linear-gradient(180deg, #42311e 0%, #22180e 100%);
+            border: 1px solid #8a6d3b;
+            box-shadow: inset 0 1px 0 rgba(255, 220, 140, 0.28), 0 2px 6px rgba(0, 0, 0, 0.75);
+            transition: all 0.12s ease;
+        }
+        .legend-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #594127 0%, #302113 100%);
+            border-color: #e5b84b;
+            box-shadow: 0 0 12px rgba(229, 184, 75, 0.35);
+        }
+        .legend-btn:active:not(:disabled) { transform: scale(0.96); }
+        .legend-btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.75); }
+
+        /* 品質顏色 */
+        .rarity-0 { color: #e5e7eb; border-color: #6b7280; }
+        .rarity-1 { color: #4ade80; border-color: #22c55e; box-shadow: inset 0 0 8px rgba(34,197,94,0.22); }
+        .rarity-2 { color: #60a5fa; border-color: #3b82f6; box-shadow: inset 0 0 10px rgba(59,130,246,0.32); }
+        .rarity-3 { color: #c084fc; border-color: #a855f7; box-shadow: inset 0 0 12px rgba(168,85,247,0.42); }
+        .rarity-4 { color: #fb923c; border-color: #f97316; box-shadow: inset 0 0 14px rgba(249,115,22,0.52); }
+        .rarity-5 { color: #f87171; border-color: #ef4444; box-shadow: inset 0 0 16px rgba(239,68,68,0.68); animation: redPulse 1.8s infinite alternate; }
+        @keyframes redPulse {
+            from { box-shadow: inset 0 0 10px rgba(239,68,68,0.5), 0 0 6px rgba(239,68,68,0.35); }
+            to   { box-shadow: inset 0 0 20px rgba(239,68,68,0.9), 0 0 15px rgba(239,68,68,0.75); }
+        }
+
+        /* 跑馬燈動畫 */
+        .marquee-wrap { overflow: hidden; white-space: nowrap; }
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marqueeScroll 18s linear infinite;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* 飄字動畫 */
+        .float-text {
+            position: absolute;
+            pointer-events: none;
+            font-weight: 900;
+            text-shadow: 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.9);
+            animation: floatUp 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            z-index: 30;
+            white-space: nowrap;
+        }
+        .float-crit {
+            animation: floatCrit 1.05s cubic-bezier(0.15, 0.9, 0.2, 1) forwards;
+            text-shadow: 0 0 12px #dc2626, 0 2px 4px #000;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+            20% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -68px) scale(0.95); }
+        }
+        @keyframes floatCrit {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.55); }
+            18% { opacity: 1; transform: translate(-50%, -26px) scale(1.42); }
+            40% { opacity: 1; transform: translate(-50%, -36px) scale(1.18); }
+            100% { opacity: 0; transform: translate(-50%, -88px) scale(1.0); }
+        }
+
+        /* 震屏動畫 */
+        @keyframes shakeLight {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-3px, 2px); }
+            50% { transform: translate(3px, -2px); }
+            75% { transform: translate(-2px, -2px); }
+        }
+        @keyframes shakeHeavy {
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-9px, 6px); }
+            30% { transform: translate(9px, -6px); }
+            45% { transform: translate(-6px, -5px); }
+            60% { transform: translate(6px, 5px); }
+            75% { transform: translate(-4px, 2px); }
+        }
+        .shake-light { animation: shakeLight 0.14s ease-out; }
+        .shake-heavy { animation: shakeHeavy 0.28s ease-out; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #14110f; }
+        ::-webkit-scrollbar-thumb { background: #5c4829; border-radius: 3px; }
+        canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 1. 頂部即時數據狀態列（鏈接點擊 / 總遊玩人數 / 當前在線） -->
+    <div class="bg-gradient-to-r from-stone-950 via-[#1f160c] to-stone-950 border-b border-amber-700/60 px-3 py-1.5 text-xs">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-1.5">
+                    <span>👁️</span>
+                    <span class="text-stone-400">鏈接點擊：</span>
+                    <strong id="stat-total-clicks" class="text-amber-300 font-mono text-sm">1</strong>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span>👥</span>
+                    <span class="text-stone-400">總遊玩人數：</span>
+                    <strong id="stat-total-players" class="text-amber-300 font-mono text-sm">1</strong>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+                    <span class="text-stone-400">當前在線：</span>
+                    <strong id="stat-online-players" class="text-emerald-400 font-mono text-sm">1</strong>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="cloud-badge" class="text-[11px] px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-400">連線中...</span>
+                <button onclick="openAdminGate()" class="text-[11px] px-2 py-0.5 rounded bg-stone-900/90 border border-stone-700 hover:border-amber-500 text-stone-400 hover:text-amber-300 transition">
+                    ⚙️ 後台
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全服跑馬燈公告列（有公告時顯示） -->
+    <div id="announcement-bar" class="hidden bg-gradient-to-r from-red-950/90 via-amber-950/90 to-red-950/90 border-b border-amber-500/50 py-1 px-3 text-xs text-amber-200 font-bold">
+        <div class="max-w-7xl mx-auto flex items-center gap-2">
+            <span class="shrink-0 text-amber-400">📢 全服公告：</span>
+            <div class="marquee-wrap flex-1">
+                <span id="announcement-text" class="marquee-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 主頂部導覽列 -->
+    <header class="legend-panel sticky top-0 z-30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#8a6d3b]">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-red-900 to-stone-950 border border-amber-500 flex items-center justify-center text-lg shadow-lg">⚔️</div>
+            <div>
+                <h1 class="font-legend text-base sm:text-xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-500 to-red-500">
+                    熱血魔塔：傳奇鍛造 3.0
+                </h1>
+                <div class="flex items-center gap-2 text-[11px] sm:text-xs text-stone-400 flex-wrap">
+                    <button onclick="openNameModal(true)" class="text-amber-300 hover:text-amber-200 font-bold flex items-center gap-1 bg-stone-950/80 px-1.5 py-0.5 rounded border border-amber-800/60" title="點擊修改名號">
+                        <span>👤</span><span id="ui-player-name">未命名勇士</span><span class="text-[10px] text-stone-500">✏️</span>
+                    </button>
+                    <span>Lv.<strong id="ui-level" class="text-amber-400">1</strong></span>
+                    <span>戰力 <strong id="ui-power" class="text-red-400">100</strong></span>
+                    <span id="ui-rebirth-badge" class="hidden text-purple-400 font-bold">轉生 <strong id="ui-rebirth-cnt">0</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <div class="flex items-center gap-1 bg-stone-950/90 px-2 py-1 rounded border border-amber-900/60 text-xs">
+                <span>💰</span><span id="ui-gold" class="font-bold text-amber-400">0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-stone-950/90 px-2 py-1 rounded border border-stone-700 text-xs" title="黑鐵礦">
+                <span>🪨</span><span id="ui-iron" class="font-bold text-stone-200">0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-stone-950/90 px-2 py-1 rounded border border-sky-900/70 text-xs" title="強化石">
+                <span>💠</span><span id="ui-stone" class="font-bold text-sky-300">0</span>
+            </div>
+            <button onclick="switchTab('rank')" class="legend-btn px-2.5 py-1 rounded text-xs font-bold text-amber-300 border-amber-500/80">
+                🏆 排行榜
+            </button>
+            <button id="btn-mute" class="legend-btn px-2 py-1 rounded text-xs" title="音效開關">
+                <span id="mute-icon">🔊</span>
+            </button>
+            <button id="btn-reset" class="legend-btn px-2 py-1 rounded text-xs text-red-400 border-red-900/80 hover:border-red-500">重置</button>
+        </div>
+    </header>
+
+    <!-- 每 5 層玩法解鎖進度列 -->
+    <div class="bg-stone-950/95 border-b border-stone-800 px-3 py-1.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+                <span class="text-amber-400 font-bold">🌟 魔塔進度：</span>
+                <span id="unlock-next-text" class="text-stone-200">第 5 層解鎖【BOSS 弱點 QTE】</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
+                <span id="milestone-5" class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-500">5F 弱點QTE</span>
+                <span id="milestone-10" class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-500">10F 寶石鑲嵌</span>
+                <span id="milestone-15" class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-500">15F 白虎神獸</span>
+                <span id="milestone-20" class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-500">20F 神裝轉生</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 主介面：左戰鬥區 + 右分頁面板 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+        <!-- 左區：戰鬥與層數 (7欄) -->
+        <section class="lg:col-span-7 flex flex-col gap-2.5">
+            <!-- 層數切換與怪物資訊 -->
+            <div class="legend-panel rounded-lg p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-prev-floor" class="legend-btn px-2 py-1 rounded text-xs font-bold">◀</button>
+                        <div class="bg-stone-950 border border-[#8a6d3b] rounded px-2.5 py-1 text-xs sm:text-sm font-bold text-amber-300">
+                            第 <span id="ui-floor-num">1</span> 層 · <span id="ui-floor-theme">骷髏洞穴</span>
+                        </div>
+                        <button id="btn-next-floor" class="legend-btn px-2 py-1 rounded text-xs font-bold">▶</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-challenge-boss" class="legend-btn px-3 py-1 rounded text-xs font-bold text-red-400 border-red-600 animate-pulse hidden">
+                            👹 挑戰守關 BOSS
+                        </button>
+                        <span id="floor-progress-text" class="text-xs text-stone-400">擊殺小怪 (0/5)</span>
+                    </div>
+                </div>
+
+                <!-- 怪物血條 -->
+                <div class="bg-stone-950/90 rounded p-2 border border-stone-800 space-y-1">
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span id="monster-name" class="font-legend font-bold text-stone-100">骷髏兵</span>
+                        <span id="monster-hp-text" class="font-mono text-red-400 font-bold text-xs">100 / 100</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-stone-900 rounded-full overflow-hidden border border-stone-700">
+                        <div id="monster-hp-bar" class="h-full bg-gradient-to-r from-red-800 via-red-600 to-orange-500 transition-all duration-100" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas 戰鬥畫面 -->
+            <div id="battle-stage" class="legend-panel rounded-lg relative overflow-hidden h-64 sm:h-80 cursor-crosshair select-none">
+                <canvas id="battle-canvas"></canvas>
+                <div id="vfx-overlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                <div class="absolute top-2 left-2 pointer-events-none text-[11px] text-stone-300/85 bg-black/55 px-2 py-0.5 rounded">
+                    點擊怪物 / 空白鍵揮刀 · 5的倍數層 BOSS 點擊紅圈破綻觸發 3.5倍暴擊
+                </div>
+                <div class="absolute top-2 right-2 z-20 flex gap-1.5">
+                    <button id="btn-auto-atk" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center gap-1 bg-stone-900/90 border-stone-600 text-stone-300">
+                        <span id="dot-auto-atk" class="w-2 h-2 rounded-full bg-stone-500"></span>自動掛機砍殺
+                    </button>
+                </div>
+            </div>
+
+            <!-- 怒氣烈火劍法 + 玩家屬性 -->
+            <div class="legend-panel rounded-lg p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                <div class="sm:col-span-5 flex items-center">
+                    <button id="btn-fire-sword" disabled class="w-full py-2.5 px-3 rounded-lg border-2 border-stone-700 bg-stone-900/90 text-stone-300 font-legend font-bold text-sm flex flex-col items-center justify-center transition">
+                        <span id="fire-btn-label">🔥 烈火劍法 (怒氣 0%)</span>
+                        <div class="w-full h-1.5 bg-black/60 rounded-full mt-1 overflow-hidden">
+                            <div id="rage-bar" class="h-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-200 transition-all duration-100" style="width: 0%;"></div>
+                        </div>
+                    </button>
+                </div>
+                <div class="sm:col-span-7 space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="text-red-400 font-bold shrink-0">❤️ HP</span>
+                        <div class="flex-1 h-2.5 bg-stone-950 rounded-full overflow-hidden border border-red-950">
+                            <div id="player-hp-bar" class="h-full bg-gradient-to-r from-red-900 to-red-500 transition-all" style="width: 100%;"></div>
+                        </div>
+                        <span id="player-hp-text" class="font-mono text-[11px] text-stone-300 shrink-0">200/200</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1 text-[11px] bg-stone-950/80 p-1.5 rounded border border-stone-800 text-center">
+                        <div><span class="text-stone-500 block">攻擊</span><strong id="stat-atk" class="text-amber-300">15</strong></div>
+                        <div><span class="text-stone-500 block">暴擊</span><strong id="stat-crit" class="text-red-400">10%</strong></div>
+                        <div><span class="text-stone-500 block">吸血</span><strong id="stat-lifesteal" class="text-rose-400">0%</strong></div>
+                        <div><span class="text-stone-500 block">攻速</span><strong id="stat-speed" class="text-emerald-400">1.0x</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 戰鬥日誌 -->
+            <div class="legend-panel rounded-lg p-2 flex-1 min-h-[92px] max-h-32 flex flex-col">
+                <div class="text-[11px] font-bold text-amber-500/90 mb-1">📜 傳奇戰報與極品掉落</div>
+                <div id="battle-log" class="flex-1 overflow-y-auto text-xs space-y-0.5 pr-1 font-mono">
+                    <div class="text-amber-300">歡迎踏入瑪法大陸！擊殺怪物收集黑鐵礦與神裝吧！</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右區：功能分頁面板 (5欄) -->
+        <section class="lg:col-span-5 legend-panel rounded-lg flex flex-col overflow-hidden min-h-[500px] lg:max-h-[calc(100vh-145px)]">
+            <div class="grid grid-cols-6 border-b border-[#5c4829] bg-stone-950/95 text-[11px] font-bold">
+                <button onclick="switchTab('enhance')" id="tab-enhance" class="tab-btn py-2.5 text-amber-400 border-b-2 border-amber-400 bg-stone-900/80">🔨強化</button>
+                <button onclick="switchTab('forge')" id="tab-forge" class="tab-btn py-2.5 text-stone-400 hover:text-stone-200">🔥鍛造</button>
+                <button onclick="switchTab('gems')" id="tab-gems" class="tab-btn py-2.5 text-stone-500 hover:text-stone-300">🔒寶石</button>
+                <button onclick="switchTab('beast')" id="tab-beast" class="tab-btn py-2.5 text-stone-500 hover:text-stone-300">🔒神獸</button>
+                <button onclick="switchTab('rebirth')" id="tab-rebirth" class="tab-btn py-2.5 text-stone-500 hover:text-stone-300">🔒轉生</button>
+                <button onclick="switchTab('rank')" id="tab-rank" class="tab-btn py-2.5 text-amber-300 hover:text-amber-200">🏆排行</button>
+            </div>
+            <div id="panel-content" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+        </section>
+    </main>
+
+    <!-- 4. 新進用戶強制改名彈窗 -->
+    <div id="name-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="legend-panel rounded-xl max-w-md w-full p-6 border-2 border-amber-500 shadow-2xl space-y-4">
+            <div class="text-center space-y-1">
+                <div class="text-4xl">⚔️</div>
+                <h2 class="font-legend text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-500 to-red-500">
+                    踏入瑪法大陸
+                </h2>
+                <p class="text-xs text-stone-400">請輸入你的傳奇名號，將刻錄於全服榮耀排行榜之上！</p>
+            </div>
+            <div class="space-y-2">
+                <input id="input-player-name" type="text" maxlength="12" placeholder="輸入名號 (2~12字元，如：沙城霸主)"
+                    class="w-full bg-stone-950 border-2 border-amber-700/80 focus:border-amber-400 rounded-lg px-3.5 py-2.5 text-sm text-amber-200 font-bold focus:outline-none">
+                <p id="name-error" class="text-xs text-red-400 hidden">名號長度需為 2 至 12 個字元！</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button id="btn-name-cancel" onclick="closeNameModal()" class="hidden legend-btn px-4 py-2 rounded-lg text-xs text-stone-300">取消</button>
+                <button onclick="submitPlayerName()" class="flex-1 legend-btn py-2.5 rounded-lg text-sm font-bold text-amber-300 border-amber-400">
+                    🔥 刻錄名號，踏上征途
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 管理員密碼驗證彈窗 -->
+    <div id="admin-gate-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="legend-panel rounded-xl max-w-sm w-full p-5 border-2 border-amber-600 space-y-4">
+            <h3 class="font-legend text-lg font-bold text-amber-400">⚙️ 管理員後台登入</h3>
+            <input id="input-admin-pwd" type="password" placeholder="請輸入管理員密碼 (預設 admin888)"
+                class="w-full bg-stone-950 border border-stone-600 focus:border-amber-400 rounded px-3 py-2 text-sm text-white focus:outline-none">
+            <p id="admin-pwd-err" class="text-xs text-red-400 hidden">密碼錯誤！</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeAdminGate()" class="legend-btn px-4 py-1.5 rounded text-xs text-stone-300">取消</button>
+                <button onclick="verifyAdminPwd()" class="legend-btn px-4 py-1.5 rounded text-xs font-bold text-amber-300">登入後台</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 專屬管理員後台儀表板 Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4">
+        <div class="legend-panel rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col border-2 border-amber-500 overflow-hidden shadow-2xl">
+            <div class="px-4 py-3 bg-stone-950 border-b border-amber-700/60 flex items-center justify-between">
+                <h2 class="font-legend text-lg font-bold text-amber-400">⚙️ 傳奇魔塔 · 管理員後台系統</h2>
+                <button onclick="closeAdminPanel()" class="legend-btn px-3 py-1 rounded text-xs text-stone-300">關閉 ✕</button>
+            </div>
+            <!-- 後台分頁 -->
+            <div class="grid grid-cols-3 bg-stone-900 border-b border-stone-700 text-xs font-bold">
+                <button onclick="switchAdminTab('overview')" id="atab-overview" class="py-2.5 text-amber-400 border-b-2 border-amber-400">📊 數據總覽</button>
+                <button onclick="switchAdminTab('players')" id="atab-players" class="py-2.5 text-stone-400">👥 玩家與排行管理</button>
+                <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2.5 text-stone-400">📢 系統與公告設定</button>
+            </div>
+            <div id="admin-content" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- 7. 通用提示/確認 Modal（取代 alert/confirm） -->
+    <div id="custom-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="legend-panel rounded-xl max-w-sm w-full p-5 border-2 border-amber-500 shadow-2xl">
+            <h3 id="modal-title" class="font-legend text-lg font-bold text-amber-400 mb-2">提示</h3>
+            <p id="modal-desc" class="text-sm text-stone-200 mb-5 leading-relaxed whitespace-pre-line"></p>
+            <div class="flex justify-end gap-2">
+                <button id="modal-cancel" class="legend-btn px-4 py-1.5 rounded text-sm text-stone-300">取消</button>
+                <button id="modal-confirm" class="legend-btn px-4 py-1.5 rounded text-sm font-bold text-amber-300 border-amber-500">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * =========================================================================
+     * 1. 雲端資料庫與自動降級引擎 (Firebase Firestore + 離線降級保護)
+     * =========================================================================
+     */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'legend-tower-v3';
+    const LOCAL_SAVE_KEY = 'legend_tower_v3_save';
+    const LOCAL_CLOUD_MOCK_KEY = 'legend_tower_v3_mock_cloud';
+
+    let db = null, auth = null, currentUser = null, useCloud = false;
+    let cloudPlayers = [];
+    let cloudVisits = [];
+    let cloudConfig = { totalClicks: 0, announcement: '', adminPassword: 'admin888' };
+    let rankSortBy = 'floor'; // 'floor' | 'power'
+    let currentAdminTab = 'overview';
+    let adminSearchQuery = '';
+
+    function getDeviceType() {
+        const ua = navigator.userAgent;
+        if (/Mobi|Android|iPhone/i.test(ua)) return '手機裝置';
+        if (/iPad|Tablet/i.test(ua)) return '平板裝置';
+        return '電腦瀏覽器';
+    }
+
+    async function initCloud() {
+        const badge = document.getElementById('cloud-badge');
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                useCloud = true;
+                badge.textContent = '🟢 雲端同步中';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-600 text-emerald-300';
+
+                await recordVisitAndSubscribe();
+                return;
+            }
+        } catch (err) {
+            console.warn('雲端初始化失敗，自動切換至本地模式:', err);
+        }
+
+        // 降級模式 (例如直接上傳至未設定 Firebase 的 GitHub Pages)
+        useCloud = false;
+        badge.textContent = '🟡 本地單機模式';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded bg-amber-950/80 border border-amber-700 text-amber-300';
+        initLocalMockCloud();
+    }
+
+    function loadMockCloud() {
+        try {
+            const raw = localStorage.getItem(LOCAL_CLOUD_MOCK_KEY);
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { config: { totalClicks: 0, announcement: '', adminPassword: 'admin888' }, players: {}, visits: [] };
+    }
+    function saveMockCloud(data) {
+        try { localStorage.setItem(LOCAL_CLOUD_MOCK_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function initLocalMockCloud() {
+        const mock = loadMockCloud();
+        mock.config.totalClicks = (mock.config.totalClicks || 0) + 1;
+        mock.visits.unshift({
+            time: Date.now(),
+            name: state.playerName || '未命名訪客',
+            device: getDeviceType(),
+            referrer: document.referrer || '直接訪問'
+        });
+        if (mock.visits.length > 50) mock.visits = mock.visits.slice(0, 50);
+        saveMockCloud(mock);
+        syncFromMock(mock);
+    }
+
+    function syncFromMock(mock) {
+        cloudConfig = mock.config;
+        cloudPlayers = Object.entries(mock.players).map(([id, d]) => ({ id, ...d }));
+        cloudVisits = mock.visits || [];
+        updateTopStatsBar();
+        if (currentTab === 'rank') renderTab();
+    }
+
+    async function recordVisitAndSubscribe() {
+        if (!useCloud || !currentUser) return;
+        const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'system_config', 'main');
+        const visitsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visits');
+        const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+
+        // 1. 點擊數 +1
+        try {
+            const snap = await getDoc(cfgRef);
+            if (!snap.exists()) {
+                await setDoc(cfgRef, { totalClicks: 1, announcement: '', adminPassword: 'admin888' });
+            } else {
+                await updateDoc(cfgRef, { totalClicks: increment(1) });
+            }
+            await addDoc(visitsCol, {
+                time: Date.now(),
+                name: state.playerName || '未命名訪客',
+                device: getDeviceType(),
+                referrer: document.referrer || '直接訪問'
+            });
+        } catch (e) { console.warn('寫入點擊紀錄失敗', e); }
+
+        // 2. 監聽系統設定
+        onSnapshot(cfgRef, (snap) => {
+            if (snap.exists()) {
+                cloudConfig = { totalClicks: 1, announcement: '', adminPassword: 'admin888', ...snap.data() };
+                updateTopStatsBar();
+                if (!document.getElementById('admin-modal').classList.contains('hidden')) renderAdminTab();
+            }
+        }, (err) => console.warn('監聽系統設定失敗', err));
+
+        // 3. 監聽所有玩家 (排行榜 + 遊玩人數 + 在線人數)
+        onSnapshot(playersCol, (snap) => {
+            cloudPlayers = [];
+            snap.forEach(d => cloudPlayers.push({ id: d.id, ...d.data() }));
+            updateTopStatsBar();
+            if (currentTab === 'rank') renderTab();
+            if (!document.getElementById('admin-modal').classList.contains('hidden')) renderAdminTab();
+        }, (err) => console.warn('監聽玩家失敗', err));
+
+        // 4. 監聽訪客紀錄
+        onSnapshot(visitsCol, (snap) => {
+            cloudVisits = [];
+            snap.forEach(d => cloudVisits.push({ id: d.id, ...d.data() }));
+            cloudVisits.sort((a, b) => (b.time || 0) - (a.time || 0));
+            if (!document.getElementById('admin-modal').classList.contains('hidden') && currentAdminTab === 'overview') {
+                renderAdminTab();
+            }
+        }, (err) => console.warn('監聽訪客失敗', err));
+    }
+
+    function getMyPlayerId() {
+        if (useCloud && currentUser) return currentUser.uid;
+        if (!state.localUid) {
+            state.localUid = 'local_' + Math.random().toString(36).slice(2, 10);
+            saveGame();
+        }
+        return state.localUid;
+    }
+
+    async function syncMyPlayerToCloud() {
+        if (!state.playerName) return;
+        const st = getPlayerStats();
+        const wName = EQUIP_TIERS.weapon[state.equip.weapon.tier].name;
+        const payload = {
+            name: state.playerName,
+            maxFloor: state.maxFloor,
+            rebirthCount: state.rebirthCount,
+            power: st.power,
+            atk: st.atk,
+            gold: state.gold,
+            weaponTitle: `${wName}+${state.equip.weapon.lv}`,
+            lastActive: Date.now()
+        };
+        const uid = getMyPlayerId();
+
+        if (useCloud && currentUser) {
+            try {
+                const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'players', uid);
+                await setDoc(pRef, payload, { merge: true });
+            } catch (e) { console.warn('同步玩家失敗', e); }
+        } else {
+            const mock = loadMockCloud();
+            mock.players[uid] = payload;
+            saveMockCloud(mock);
+            syncFromMock(mock);
+        }
+    }
+
+    function updateTopStatsBar() {
+        document.getElementById('stat-total-clicks').textContent = (cloudConfig.totalClicks || 1).toLocaleString();
+        document.getElementById('stat-total-players').textContent = cloudPlayers.length.toLocaleString();
+
+        const now = Date.now();
+        const onlineCount = Math.max(1, cloudPlayers.filter(p => (now - (p.lastActive || 0)) <= 120000).length);
+        document.getElementById('stat-online-players').textContent = onlineCount.toLocaleString();
+
+        const annBar = document.getElementById('announcement-bar');
+        const annText = document.getElementById('announcement-text');
+        if (cloudConfig.announcement && cloudConfig.announcement.trim()) {
+            annBar.classList.remove('hidden');
+            annText.textContent = cloudConfig.announcement;
+        } else {
+            annBar.classList.add('hidden');
+        }
+    }
+
+    /**
+     * =========================================================================
+     * 2. Web Audio API 即時合成音效系統
+     * =========================================================================
+     */
+    class SoundEngine {
+        constructor() { this.ctx = null; this.muted = false; }
+        init() {
+            if (!this.ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        }
+        toggleMute() {
+            this.muted = !this.muted;
+            document.getElementById('mute-icon').textContent = this.muted ? '🔇' : '🔊';
+        }
+        _tone(type, f1, f2, dur, vol, delay = 0) {
+            if (this.muted) return;
+            this.init(); if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(f1, now);
+            if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+            g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(now); osc.stop(now + dur + 0.02);
+        }
+        _noise(dur, freq, vol, delay = 0) {
+            if (this.muted) return;
+            this.init(); if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            const src = this.ctx.createBufferSource(); src.buffer = buf;
+            const flt = this.ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq;
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+            src.start(now); src.stop(now + dur + 0.02);
+        }
+        playSlash() { this._tone('triangle', 170, 42, 0.08, 0.3); this._noise(0.06, 1300, 0.16); }
+        playCrit() { this._tone('sawtooth', 260, 35, 0.15, 0.42); this._tone('square', 1500, 650, 0.11, 0.14); this._noise(0.12, 900, 0.28); }
+        playFireSword() { this._noise(0.45, 420, 0.5); this._tone('sawtooth', 140, 28, 0.42, 0.48); }
+        playDropBeam() { [1318, 1760, 2637].forEach((f, i) => this._tone('sine', f, f, 0.5, 0.16, i * 0.05)); }
+        playForge() { [880, 1450, 2100].forEach(f => this._tone('triangle', f, f * 0.9, 0.32, 0.15)); [523, 659, 784].forEach((f, i) => this._tone('sine', f, f, 0.45, 0.12, 0.1 + i * 0.04)); }
+        playUnlock() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this._tone('triangle', f, f, 0.45, 0.22, i * 0.09)); }
+    }
+    const sfx = new SoundEngine();
+
+    /**
+     * =========================================================================
+     * 3. 遊戲靜態資料 (主題、怪物、裝備、寶石)
+     * =========================================================================
+     */
+    const THEMES = [
+        { min: 1,  max: 4,   name: '骷髏洞穴', bg: '#161210', shape: 'skeleton', mobs: ['骷髏兵', '骷髏斧手', '骷髏刀衛'], boss: '骷髏精靈' },
+        { min: 5,  max: 9,   name: '殭屍礦洞', bg: '#101914', shape: 'zombie',   mobs: ['礦洞僵屍', '電擊僵屍', '毒液僵屍'], boss: '屍王殿主' },
+        { min: 10, max: 14,  name: '沃瑪神殿', bg: '#1b111c', shape: 'woma',     mobs: ['沃瑪戰將', '火焰沃瑪', '暗影刺客'], boss: '沃瑪教主' },
+        { min: 15, max: 19,  name: '祖瑪閣',   bg: '#1c170e', shape: 'zuma',     mobs: ['祖瑪雕像', '祖瑪衛士', '祖瑪弓手'], boss: '祖瑪教主' },
+        { min: 20, max: 24,  name: '赤月魔穴', bg: '#210c0c', shape: 'demon',    mobs: ['血巨人', '雙頭金剛', '赤月魔蛛'], boss: '赤月惡魔' },
+        { min: 25, max: 999, name: '暗之魔龍殿',bg: '#1f1507', shape: 'dragon',  mobs: ['魔龍力士', '烈焰龍衛', '暗之牛魔'], boss: '暗之魔龍' }
+    ];
+
+    const EQUIP_TIERS = {
+        weapon: [
+            { id: 'w0', name: '木劍',     rarity: 0, atk: 14,   crit: 0,  costGold: 0,     costIron: 0,   reqFloor: 1 },
+            { id: 'w1', name: '凝霜',     rarity: 1, atk: 48,   crit: 3,  costGold: 150,   costIron: 8,   reqFloor: 1 },
+            { id: 'w2', name: '煉獄',     rarity: 2, atk: 150,  crit: 6,  costGold: 800,   costIron: 22,  reqFloor: 5 },
+            { id: 'w3', name: '裁決之杖', rarity: 3, atk: 480,  crit: 10, costGold: 3500,  costIron: 55,  reqFloor: 10 },
+            { id: 'w4', name: '屠龍寶刀', rarity: 4, atk: 1500, crit: 16, costGold: 16000, costIron: 120, reqFloor: 15 },
+            { id: 'w5', name: '開天',     rarity: 5, atk: 4800, crit: 24, costGold: 75000, costIron: 260, reqFloor: 20 }
+        ],
+        armor: [
+            { id: 'a0', name: '布衣',     rarity: 0, hp: 60,   lifesteal: 0,  costGold: 0,     costIron: 0 },
+            { id: 'a1', name: '重盔甲',   rarity: 1, hp: 240,  lifesteal: 2,  costGold: 180,   costIron: 8 },
+            { id: 'a2', name: '戰神盔甲', rarity: 3, hp: 1050, lifesteal: 5,  costGold: 2600,  costIron: 40 },
+            { id: 'a3', name: '天魔神甲', rarity: 5, hp: 4500, lifesteal: 10, costGold: 42000, costIron: 180 }
+        ],
+        ring: [
+            { id: 'r0', name: '古銅戒指', rarity: 0, atk: 6,    crit: 1,  costGold: 0,     costIron: 0 },
+            { id: 'r1', name: '力量戒指', rarity: 2, atk: 85,   crit: 5,  costGold: 1100,  costIron: 25 },
+            { id: 'r2', name: '麻痺戒指', rarity: 4, atk: 580,  crit: 12, costGold: 14000, costIron: 95 },
+            { id: 'r3', name: '復活神戒', rarity: 5, atk: 2000, crit: 18, costGold: 60000, costIron: 220 }
+        ]
+    };
+
+    const GEM_TYPES = {
+        red:    { name: '紅寶石', icon: '♦️', color: '#f87171', stat: '暴擊率', perLv: 5,  unit: '%' },
+        blue:   { name: '藍寶石', icon: '🔷', color: '#60a5fa', stat: '吸血',   perLv: 4,  unit: '%' },
+        yellow: { name: '黃寶石', icon: '🔶', color: '#facc15', stat: '攻速',   perLv: 15, unit: '%' }
+    };
+
+    /**
+     * =========================================================================
+     * 4. 遊戲狀態管理
+     * =========================================================================
+     */
+    function getDefaultState() {
+        return {
+            playerName: '',
+            localUid: '',
+            level: 1, exp: 0, gold: 80, iron: 6, stone: 4, beastSoul: 0,
+            currentFloor: 1, maxFloor: 1, floorKills: {},
+            equip: { weapon: { tier: 0, lv: 0 }, armor: { tier: 0, lv: 0 }, ring: { tier: 0, lv: 0 } },
+            gems: { red: [0,0,0,0,0], blue: [0,0,0,0,0], yellow: [0,0,0,0,0] },
+            sockets: [null, null, null],
+            beast: { lv: 1, speedLv: 1 },
+            rebirthCount: 0, rebirthPoints: 0,
+            rebirthUpgrades: { atkMult: 0, dropMult: 0 },
+            unlockedMilestones: [],
+            autoAtk: false
+        };
+    }
+
+    let state = getDefaultState();
+    let currentTab = 'enhance';
+    let playerHp = 200, rage = 0, monster = null, isBossFight = false;
+    let monsterAtkTimer = 0, autoAtkTimer = 0, beastAtkTimer = 0;
+    let qteTarget = null;
+
+    function loadGame() {
+        try {
+            const raw = localStorage.getItem(LOCAL_SAVE_KEY);
+            if (raw) {
+                const p = JSON.parse(raw);
+                state = { ...getDefaultState(), ...p };
+                state.equip = { ...getDefaultState().equip, ...(p.equip || {}) };
+                state.gems = { ...getDefaultState().gems, ...(p.gems || {}) };
+                state.beast = { ...getDefaultState().beast, ...(p.beast || {}) };
+                state.rebirthUpgrades = { ...getDefaultState().rebirthUpgrades, ...(p.rebirthUpgrades || {}) };
+            }
+        } catch (e) {}
+    }
+    function saveGame() {
+        try { localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getTheme(f) { return THEMES.find(t => f >= t.min && f <= t.max) || THEMES[THEMES.length - 1]; }
+
+    function getPlayerStats() {
+        const wB = EQUIP_TIERS.weapon[state.equip.weapon.tier];
+        const aB = EQUIP_TIERS.armor[state.equip.armor.tier];
+        const rB = EQUIP_TIERS.ring[state.equip.ring.tier];
+        const mult = (lv) => 1 + lv * 0.28 + Math.pow(lv, 1.3) * 0.1;
+
+        let atk = 14 + (state.level - 1) * 8 + wB.atk * mult(state.equip.weapon.lv) + rB.atk * mult(state.equip.ring.lv);
+        let maxHp = 180 + (state.level - 1) * 45 + aB.hp * mult(state.equip.armor.lv);
+        let crit = 10 + wB.crit + rB.crit + Math.floor(state.equip.weapon.lv * 0.5);
+        let lifesteal = aB.lifesteal + Math.floor(state.equip.armor.lv * 0.3);
+        let speedBonus = 0;
+
+        state.sockets.forEach(s => {
+            if (!s) return;
+            const g = GEM_TYPES[s.type];
+            const v = g.perLv * s.lv;
+            if (s.type === 'red') crit += v;
+            if (s.type === 'blue') lifesteal += v;
+            if (s.type === 'yellow') speedBonus += v;
+        });
+
+        const rebirthMult = 1 + state.rebirthCount * 0.55 + state.rebirthUpgrades.atkMult * 0.35;
+        atk = Math.floor(atk * rebirthMult);
+        maxHp = Math.floor(maxHp * rebirthMult);
+        crit = Math.min(95, crit);
+        const atkSpeed = 1 + speedBonus / 100;
+        const power = Math.floor(atk * 3.2 + maxHp * 0.35 + crit * 20 + lifesteal * 25 + speedBonus * 12);
+        return { atk, maxHp, crit, lifesteal, atkSpeed, power };
+    }
+
+    /**
+     * =========================================================================
+     * 5. Canvas 向量怪物、白虎神獸、QTE 與打擊特效
+     * =========================================================================
+     */
+    const canvas = document.getElementById('battle-canvas');
+    const ctx = canvas.getContext('2d');
+    let cW = 600, cH = 300, animTick = 0;
+    let particles = [], slashes = [], beams = [], beastShots = [];
+    let monsterFlash = 0, monsterShakeX = 0, monsterScale = 1, hitStop = 0, beastRecoil = 0;
+
+    function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        cW = rect.width; cH = rect.height;
+        canvas.width = cW; canvas.height = cH;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawMonster(ctx, shape, isBoss) {
+        ctx.save();
+        ctx.scale(isBoss ? 1.32 : 1.0, isBoss ? 1.32 : 1.0);
+        ctx.translate(0, Math.sin(animTick * 0.08) * 4);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath(); ctx.ellipse(0, 46, 36, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (shape === 'skeleton') {
+            ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, 32); ctx.stroke();
+            for (let y = 4; y <= 20; y += 8) { ctx.beginPath(); ctx.moveTo(-14, y); ctx.lineTo(14, y); ctx.stroke(); }
+            ctx.fillStyle = '#f5f5f4'; ctx.beginPath(); ctx.arc(0, -22, 19, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(-11, -8, 22, 10);
+            ctx.fillStyle = isBoss ? '#ef4444' : '#1c1917';
+            ctx.beginPath(); ctx.arc(-7, -23, 4.5, 0, Math.PI * 2); ctx.arc(7, -23, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(22, 20); ctx.lineTo(36, -34); ctx.stroke();
+            ctx.fillStyle = isBoss ? '#fbbf24' : '#d1d5db';
+            ctx.beginPath(); ctx.moveTo(36, -34); ctx.lineTo(52, -16); ctx.lineTo(30, -8); ctx.closePath(); ctx.fill();
+        } else if (shape === 'zombie') {
+            ctx.fillStyle = '#166534'; ctx.fillRect(-20, -6, 40, 42);
+            ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(0, -24, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15'; ctx.fillRect(-10, -28, 6, 4); ctx.fillRect(4, -28, 6, 4);
+            ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-18, 6); ctx.lineTo(-42, 0); ctx.moveTo(18, 6); ctx.lineTo(38, 12); ctx.stroke();
+        } else if (shape === 'woma') {
+            ctx.fillStyle = '#581c87';
+            ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(-52, -32); ctx.lineTo(-34, 16); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(52, -32); ctx.lineTo(34, 16); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#3b0764'; ctx.beginPath(); ctx.ellipse(0, 8, 22, 28, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(-10, -28); ctx.lineTo(-24, -48); ctx.moveTo(10, -28); ctx.lineTo(24, -48); ctx.stroke();
+            ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(0, -20, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-6, -22, 3.5, 0, Math.PI * 2); ctx.arc(6, -22, 3.5, 0, Math.PI * 2); ctx.fill();
+        } else if (shape === 'zuma') {
+            ctx.fillStyle = '#78716c'; ctx.fillRect(-26, -18, 52, 54);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.strokeRect(-24, -16, 48, 50);
+            ctx.fillStyle = '#a8a29e'; ctx.fillRect(-18, -42, 36, 26);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(-11, -33, 8, 5); ctx.fillRect(3, -33, 8, 5);
+        } else if (shape === 'demon') {
+            for (let i = 0; i < 6; i++) {
+                const ang = (i / 6) * Math.PI * 2 + animTick * 0.02;
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ang) * 48, Math.sin(ang) * 38);
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 7; ctx.stroke();
+            }
+            ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(0, -4, 30, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(0, -6, 14, 9, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, -6, 4, 8, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+            ctx.fillStyle = '#9a3412';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-56, -40); ctx.lineTo(-40, 20); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(56, -40); ctx.lineTo(40, 20); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(0, 6, 26, 30, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-16, -24); ctx.lineTo(0, -48); ctx.lineTo(16, -24); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-8, -16, 4, 0, Math.PI * 2); ctx.arc(8, -16, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        if (isBoss) {
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.moveTo(-14, -46); ctx.lineTo(-10, -58); ctx.lineTo(0, -50); ctx.lineTo(10, -58); ctx.lineTo(14, -46); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawWhiteTiger(ctx) {
+        if (state.maxFloor < 15) return;
+        const bx = cW * 0.22 + beastRecoil, by = cH * 0.62 + Math.sin(animTick * 0.1) * 3;
+        ctx.save(); ctx.translate(bx, by);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 24, 34, 9, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(0, 4, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(-4, 6); ctx.moveTo(2, -9); ctx.lineTo(6, 5); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(20, -10, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(25, -12, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`白虎 Lv.${state.beast.lv}`, 0, 40);
+        ctx.restore();
+        beastRecoil *= 0.8;
+    }
+
+    function spawnParticles(x, y, color, count, speed = 6) {
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2, s = (Math.random() * 0.7 + 0.3) * speed;
+            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, size: Math.random() * 4 + 2, color, alpha: 1, decay: 0.03 + Math.random() * 0.025 });
+        }
+    }
+    function spawnSlash(type = 'normal') {
+        slashes.push({ x: cW * 0.58 + (Math.random() - 0.5) * 28, y: cH * 0.5 + (Math.random() - 0.5) * 24, angle: (Math.random() - 0.5) * 1.5 - 0.3, type, life: 1, r: type === 'fire' ? 115 : 72 });
+    }
+    function spawnBeam(color) { beams.push({ x: cW * 0.58 + (Math.random() - 0.5) * 110, color, alpha: 1, w: 34 }); }
+    function triggerShake(heavy = false) {
+        const el = document.getElementById('battle-stage');
+        el.classList.remove('shake-light', 'shake-heavy'); void el.offsetWidth;
+        el.classList.add(heavy ? 'shake-heavy' : 'shake-light');
+    }
+    function spawnFloat(text, style = 'normal') {
+        const ov = document.getElementById('vfx-overlay'), el = document.createElement('div');
+        el.style.left = `${56 + (Math.random() - 0.5) * 18}%`; el.style.top = `${42 + (Math.random() - 0.5) * 14}%`;
+        if (style === 'crit') { el.className = 'float-text float-crit text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-red-600'; el.textContent = `暴擊! ${text}`; }
+        else if (style === 'fire') { el.className = 'float-text float-crit text-3xl text-orange-400'; el.textContent = `🔥烈火 ${text}`; }
+        else if (style === 'qte') { el.className = 'float-text float-crit text-3xl text-fuchsia-400'; el.textContent = `🎯破綻3.5倍! ${text}`; }
+        else if (style === 'beast') { el.className = 'float-text text-lg text-sky-300'; el.textContent = `🐯 ${text}`; }
+        else { el.className = 'float-text text-lg text-white'; el.textContent = text; }
+        ov.appendChild(el); setTimeout(() => el.remove(), 1000);
+    }
+
+    function renderLoop() {
+        animTick++;
+        if (hitStop > 0) { hitStop--; requestAnimationFrame(renderLoop); return; }
+
+        const theme = getTheme(state.currentFloor);
+        const g = ctx.createRadialGradient(cW * 0.55, cH * 0.5, 20, cW * 0.55, cH * 0.5, cW * 0.75);
+        g.addColorStop(0, isBossFight ? '#3b0f0f' : '#251f1b'); g.addColorStop(1, theme.bg);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, cW, cH);
+
+        ctx.strokeStyle = isBossFight ? 'rgba(239,68,68,0.3)' : 'rgba(212,175,55,0.16)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(cW * 0.58, cH * 0.68, 75, 18, 0, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = beams.length - 1; i >= 0; i--) {
+            const b = beams[i], bg = ctx.createLinearGradient(b.x - b.w, 0, b.x + b.w, 0);
+            bg.addColorStop(0, 'transparent'); bg.addColorStop(0.5, b.color); bg.addColorStop(1, 'transparent');
+            ctx.save(); ctx.globalAlpha = b.alpha; ctx.fillStyle = bg; ctx.fillRect(b.x - b.w, 0, b.w * 2, cH); ctx.restore();
+            b.alpha -= 0.015; b.w *= 0.992; if (b.alpha <= 0) beams.splice(i, 1);
+        }
+
+        drawWhiteTiger(ctx);
+
+        for (let i = beastShots.length - 1; i >= 0; i--) {
+            const p = beastShots[i]; p.x += p.vx; p.y += p.vy;
+            ctx.save(); ctx.fillStyle = '#38bdf8'; ctx.shadowColor = '#0284c7'; ctx.shadowBlur = 14;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            if (p.x >= cW * 0.56) { beastShots.splice(i, 1); spawnParticles(cW * 0.58, cH * 0.5, '#38bdf8', 10, 5); }
+        }
+
+        if (monster) {
+            const mx = cW * 0.58 + monsterShakeX, my = cH * 0.5;
+            ctx.save(); ctx.translate(mx, my); ctx.scale(monsterScale, monsterScale);
+            if (monsterFlash > 0) { ctx.filter = 'brightness(3.8)'; monsterFlash--; }
+            drawMonster(ctx, theme.shape, isBossFight);
+            ctx.restore();
+            monsterShakeX *= 0.72; monsterScale += (1 - monsterScale) * 0.2;
+        }
+
+        if (qteTarget) {
+            qteTarget.life -= 0.012;
+            const pulse = 1 + Math.sin(animTick * 0.35) * 0.15;
+            ctx.save(); ctx.strokeStyle = '#facc15'; ctx.fillStyle = 'rgba(220,38,38,0.38)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(qteTarget.x, qteTarget.y, qteTarget.r * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('破綻!', qteTarget.x, qteTarget.y); ctx.restore();
+            if (qteTarget.life <= 0) qteTarget = null;
+        }
+
+        for (let i = slashes.length - 1; i >= 0; i--) {
+            const s = slashes[i];
+            ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle); ctx.globalAlpha = s.life;
+            ctx.beginPath(); ctx.arc(0, 0, s.r, -Math.PI * 0.35, Math.PI * 0.35);
+            ctx.lineWidth = s.type === 'fire' ? 14 * s.life : 6 * s.life; ctx.lineCap = 'round';
+            ctx.strokeStyle = s.type === 'fire' ? '#ff5500' : '#fef3c7';
+            ctx.shadowColor = s.type === 'fire' ? '#facc15' : '#f59e0b'; ctx.shadowBlur = 18; ctx.stroke(); ctx.restore();
+            s.life -= 0.09; if (s.life <= 0) slashes.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.alpha -= p.decay;
+            if (p.alpha <= 0) particles.splice(i, 1);
+        }
+        requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 6. 戰鬥與魔塔推進核心
+     * =========================================================================
+     */
+    function spawnMonster(boss = false) {
+        const f = state.currentFloor, theme = getTheme(f);
+        isBossFight = boss; qteTarget = null;
+        const maxHp = Math.floor(80 * Math.pow(1.42, f - 1) * (boss ? 4.5 : 1));
+        monster = {
+            name: boss ? `【${f}F BOSS】${theme.boss}` : theme.mobs[Math.floor(Math.random() * theme.mobs.length)],
+            maxHp, hp: maxHp,
+            atk: Math.floor(6 * Math.pow(1.3, f - 1) * (boss ? 1.8 : 1)),
+            gold: Math.floor(20 * Math.pow(1.34, f - 1) * (boss ? 5.5 : 1)),
+            exp: Math.floor(22 * Math.pow(1.32, f - 1) * (boss ? 5 : 1))
+        };
+        monsterAtkTimer = 0;
+        updateBattleUI();
+    }
+
+    function addLog(html) {
+        const box = document.getElementById('battle-log'), d = document.createElement('div');
+        d.innerHTML = html; box.appendChild(d);
+        if (box.children.length > 35) box.removeChild(box.firstChild);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function dealDamage(mult = 1, source = 'normal') {
+        if (!monster || monster.hp <= 0) return;
+        const st = getPlayerStats();
+        const isCrit = source === 'fire' || (Math.random() * 100 < st.crit);
+        let dmg = Math.floor(st.atk * mult * (0.92 + Math.random() * 0.16));
+        if (isCrit && source !== 'beast') dmg = Math.floor(dmg * 2.0);
+
+        monster.hp = Math.max(0, monster.hp - dmg);
+        if (st.lifesteal > 0 && source !== 'beast') playerHp = Math.min(st.maxHp, playerHp + Math.ceil(dmg * st.lifesteal / 100));
+        if (source === 'normal') rage = Math.min(100, rage + 14);
+
+        monsterFlash = 4;
+        monsterShakeX = (Math.random() > 0.5 ? 1 : -1) * (source === 'fire' || isCrit ? 15 : 7);
+        monsterScale = source === 'fire' || isCrit ? 0.86 : 0.94;
+        const cx = cW * 0.58, cy = cH * 0.5;
+
+        if (source === 'fire') {
+            spawnSlash('fire'); sfx.playFireSword(); spawnParticles(cx, cy, '#ff6a00', 26, 9); triggerShake(true); hitStop = 3;
+            spawnFloat(dmg.toLocaleString(), 'fire');
+        } else if (source === 'qte') {
+            spawnSlash('fire'); sfx.playCrit(); spawnParticles(cx, cy, '#e879f9', 22, 8); triggerShake(true); hitStop = 3;
+            spawnFloat(dmg.toLocaleString(), 'qte');
+        } else if (source === 'beast') {
+            spawnFloat(dmg.toLocaleString(), 'beast');
+        } else if (isCrit) {
+            spawnSlash('normal'); sfx.playCrit(); spawnParticles(cx, cy, '#facc15', 14, 7); triggerShake(true); hitStop = 2;
+            spawnFloat(dmg.toLocaleString(), 'crit');
+        } else {
+            spawnSlash('normal'); sfx.playSlash(); spawnParticles(cx, cy, '#ef4444', 7, 5); triggerShake(false);
+            spawnFloat(dmg.toLocaleString(), 'normal');
+        }
+
+        if (monster.hp <= 0) handleMonsterDeath();
+        updateBattleUI();
+    }
+
+    function castFireSword() {
+        if (rage < 100 || !monster || monster.hp <= 0) return;
+        rage = 0; dealDamage(3.8, 'fire');
+    }
+
+    function handleMonsterDeath() {
+        const dropMult = 1 + state.rebirthUpgrades.dropMult * 0.4;
+        const goldGain = Math.floor(monster.gold * dropMult);
+        state.gold += goldGain; state.exp += monster.exp;
+
+        while (state.exp >= Math.floor(100 * Math.pow(1.36, state.level - 1))) {
+            state.exp -= Math.floor(100 * Math.pow(1.36, state.level - 1));
+            state.level++; playerHp = getPlayerStats().maxHp;
+        }
+
+        let drops = [], beamColor = null;
+        if (Math.random() < (isBossFight ? 1 : 0.65)) { const q = Math.floor((isBossFight ? 4 : 1) * dropMult); state.iron += q; drops.push(`🪨黑鐵x${q}`); }
+        if (Math.random() < (isBossFight ? 0.95 : 0.38)) { const q = isBossFight ? 3 : 1; state.stone += q; drops.push(`💠強化石x${q}`); if (isBossFight) beamColor = '#f59e0b'; }
+        if (state.currentFloor >= 10 && Math.random() < (isBossFight ? 0.9 : 0.25)) {
+            const t = ['red', 'blue', 'yellow'][Math.floor(Math.random() * 3)];
+            state.gems[t][0]++; drops.push(`<span style="color:${GEM_TYPES[t].color}">${GEM_TYPES[t].icon}1級${GEM_TYPES[t].name}</span>`); beamColor = '#c084fc';
+        }
+        if (state.currentFloor >= 15 && Math.random() < (isBossFight ? 1 : 0.45)) {
+            const q = isBossFight ? 4 : 1; state.beastSoul += q; drops.push(`<span class="text-sky-300">👻獸魂x${q}</span>`); if (isBossFight) beamColor = '#ef4444';
+        }
+        if (beamColor) { spawnBeam(beamColor); sfx.playDropBeam(); }
+        addLog(`擊殺 <span class="text-stone-100">${monster.name}</span> (+${goldGain}金) ${drops.join(' ')}`);
+
+        let floorIncreased = false;
+        if (isBossFight) {
+            if (state.currentFloor === state.maxFloor) {
+                state.maxFloor++; state.currentFloor = state.maxFloor; floorIncreased = true;
+                checkMilestoneUnlock(state.maxFloor);
+            }
+            spawnMonster(false);
+        } else {
+            state.floorKills[state.currentFloor] = (state.floorKills[state.currentFloor] || 0) + 1;
+            spawnMonster(false);
+        }
+
+        saveGame(); updateAllUI(); renderTab();
+        if (floorIncreased || isBossFight) syncMyPlayerToCloud();
+    }
+
+    function checkMilestoneUnlock(f) {
+        const map = {
+            5:  { title: '🎯 解鎖新玩法：BOSS 弱點 QTE！', desc: '已抵達第 5 層！挑戰每 5 層守關大 BOSS 時，畫面會出現限時紅圈破綻，點擊可觸發 3.5 倍破防暴擊！' },
+            10: { title: '💎 解鎖新玩法：寶石三合一鑲嵌！', desc: '已抵達第 10 層！打怪開始掉落紅/藍/黃寶石，前往【寶石】分頁三合一升級並鑲嵌裝備！' },
+            15: { title: '🐯 解鎖新玩法：道士白虎神獸！', desc: '已抵達第 15 層！召喚白虎神獸在戰場左側自動撕咬攻擊，收集獸魂可強化白虎！' },
+            20: { title: '🌀 解鎖新玩法：傳奇神裝與轉生無盡！', desc: '已抵達第 20 層！開放鍛造終極神兵【開天】與【轉生】系統，衝擊全服排行榜巔峰！' }
+        };
+        if (map[f] && !state.unlockedMilestones.includes(f)) {
+            state.unlockedMilestones.push(f); sfx.playUnlock();
+            showModal(map[f].title, map[f].desc, null, true);
+        }
+    }
+
+    /**
+     * =========================================================================
+     * 7. UI 更新與右側 6 大分頁 (強化/鍛造/寶石/神獸/轉生/排行榜)
+     * =========================================================================
+     */
+    function updateAllUI() {
+        const st = getPlayerStats();
+        document.getElementById('ui-player-name').textContent = state.playerName || '未命名勇士';
+        document.getElementById('ui-level').textContent = state.level;
+        document.getElementById('ui-power').textContent = st.power.toLocaleString();
+        document.getElementById('ui-gold').textContent = state.gold.toLocaleString();
+        document.getElementById('ui-iron').textContent = state.iron.toLocaleString();
+        document.getElementById('ui-stone').textContent = state.stone.toLocaleString();
+        if (state.rebirthCount > 0) {
+            document.getElementById('ui-rebirth-badge').classList.remove('hidden');
+            document.getElementById('ui-rebirth-cnt').textContent = state.rebirthCount;
+        }
+        document.getElementById('stat-atk').textContent = st.atk.toLocaleString();
+        document.getElementById('stat-crit').textContent = `${st.crit}%`;
+        document.getElementById('stat-lifesteal').textContent = `${st.lifesteal}%`;
+        document.getElementById('stat-speed').textContent = `${st.atkSpeed.toFixed(1)}x`;
+
+        playerHp = Math.min(playerHp, st.maxHp);
+        document.getElementById('player-hp-text').textContent = `${Math.floor(playerHp).toLocaleString()}/${st.maxHp.toLocaleString()}`;
+        document.getElementById('player-hp-bar').style.width = `${Math.max(0, playerHp / st.maxHp * 100)}%`;
+
+        const nextT = document.getElementById('unlock-next-text');
+        if (state.maxFloor < 5) nextT.textContent = `抵達第 5 層解鎖【BOSS 弱點 QTE】(目前最高 ${state.maxFloor}F)`;
+        else if (state.maxFloor < 10) nextT.textContent = `抵達第 10 層解鎖【寶石三合一鑲嵌】(目前最高 ${state.maxFloor}F)`;
+        else if (state.maxFloor < 15) nextT.textContent = `抵達第 15 層解鎖【道士白虎神獸】(目前最高 ${state.maxFloor}F)`;
+        else if (state.maxFloor < 20) nextT.textContent = `抵達第 20 層解鎖【神裝鍛造與轉生】(目前最高 ${state.maxFloor}F)`;
+        else nextT.textContent = `🔥 全玩法已解鎖！衝擊無盡魔塔 (最高 ${state.maxFloor}F)`;
+
+        [5, 10, 15, 20].forEach(m => {
+            const el = document.getElementById(`milestone-${m}`);
+            if (state.maxFloor >= m) el.className = 'px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-500 text-amber-300 font-bold';
+        });
+
+        document.getElementById('tab-gems').textContent = state.maxFloor >= 10 ? '💎寶石' : '🔒寶石';
+        document.getElementById('tab-beast').textContent = state.maxFloor >= 15 ? '🐯神獸' : '🔒神獸';
+        document.getElementById('tab-rebirth').textContent = state.maxFloor >= 20 ? '🌀轉生' : '🔒轉生';
+        updateBattleUI();
+    }
+
+    function updateBattleUI() {
+        const theme = getTheme(state.currentFloor);
+        document.getElementById('ui-floor-num').textContent = state.currentFloor;
+        document.getElementById('ui-floor-theme').textContent = theme.name;
+        document.getElementById('btn-prev-floor').disabled = state.currentFloor <= 1;
+        document.getElementById('btn-next-floor').disabled = state.currentFloor >= state.maxFloor;
+
+        if (monster) {
+            document.getElementById('monster-name').textContent = monster.name;
+            document.getElementById('monster-name').className = `font-legend font-bold ${isBossFight ? 'text-red-400' : 'text-stone-100'}`;
+            document.getElementById('monster-hp-text').textContent = `${monster.hp.toLocaleString()} / ${monster.maxHp.toLocaleString()}`;
+            document.getElementById('monster-hp-bar').style.width = `${Math.max(0, monster.hp / monster.maxHp * 100)}%`;
+        }
+
+        const kills = state.floorKills[state.currentFloor] || 0;
+        const btnBoss = document.getElementById('btn-challenge-boss'), prog = document.getElementById('floor-progress-text');
+        if (isBossFight) {
+            btnBoss.classList.add('hidden');
+            prog.textContent = state.currentFloor % 5 === 0 ? '🔥 大 BOSS 激戰！點擊紅圈破綻' : '🔥 守關首領激戰中';
+            prog.className = 'text-xs font-bold text-red-400';
+        } else if (kills >= 5 || state.currentFloor < state.maxFloor) {
+            btnBoss.classList.remove('hidden');
+            btnBoss.textContent = state.currentFloor % 5 === 0 ? `👹 挑戰 ${state.currentFloor}F 大 BOSS` : `⚔️ 挑戰本層首領`;
+            prog.textContent = '';
+        } else {
+            btnBoss.classList.add('hidden');
+            prog.textContent = `擊殺小怪解鎖首領 (${kills}/5)`; prog.className = 'text-xs text-stone-400';
+        }
+
+        const fBtn = document.getElementById('btn-fire-sword'), fLbl = document.getElementById('fire-btn-label');
+        document.getElementById('rage-bar').style.width = `${rage}%`;
+        if (rage >= 100) {
+            fBtn.disabled = false;
+            fBtn.className = 'w-full py-2.5 px-3 rounded-lg border-2 border-orange-400 bg-gradient-to-r from-red-900 via-orange-700 to-amber-600 text-white font-legend font-bold text-sm flex flex-col items-center justify-center shadow-lg shadow-orange-500/40 animate-pulse cursor-pointer';
+            fLbl.textContent = '🔥 施放烈火劍法 (380%爆發)';
+        } else {
+            fBtn.disabled = true;
+            fBtn.className = 'w-full py-2.5 px-3 rounded-lg border-2 border-stone-700 bg-stone-900/90 text-stone-300 font-legend font-bold text-sm flex flex-col items-center justify-center';
+            fLbl.textContent = `🔥 烈火劍法 (怒氣 ${Math.floor(rage)}%)`;
+        }
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn py-2.5 text-stone-400 hover:text-stone-200');
+        document.getElementById(`tab-${tab}`).className = 'tab-btn py-2.5 text-amber-400 border-b-2 border-amber-400 bg-stone-900/80';
+        renderTab();
+    }
+
+    function enhanceEquip(slot) {
+        const cur = state.equip[slot];
+        const costGold = Math.floor(35 * Math.pow(1.4, cur.lv)), costStone = Math.floor(1 + cur.lv * 0.8);
+        if (state.gold < costGold || state.stone < costStone) return;
+        state.gold -= costGold; state.stone -= costStone; cur.lv++;
+        sfx.playForge();
+        saveGame(); updateAllUI(); renderTab(); syncMyPlayerToCloud();
+    }
+
+    function forgeNextEquip(slot) {
+        const cur = state.equip[slot], list = EQUIP_TIERS[slot];
+        if (cur.tier >= list.length - 1) return;
+        const next = list[cur.tier + 1];
+        if (state.gold < next.costGold || state.iron < next.costIron) return;
+        state.gold -= next.costGold; state.iron -= next.costIron; cur.tier++;
+        sfx.playForge(); spawnBeam('#f59e0b');
+        addLog(`<span class="text-orange-400 font-bold">🔥 成功鍛造傳奇神裝【${next.name}】！</span>`);
+        saveGame(); updateAllUI(); renderTab(); syncMyPlayerToCloud();
+    }
+
+    function synthGem(type, idx) {
+        if (state.gems[type][idx] < 3 || idx >= 4) return;
+        state.gems[type][idx] -= 3; state.gems[type][idx + 1]++;
+        sfx.playForge(); saveGame(); renderTab();
+    }
+    function socketGem(type, idx) {
+        if (state.gems[type][idx] <= 0) return;
+        let sIdx = state.sockets.findIndex(s => s === null);
+        if (sIdx === -1) sIdx = 0;
+        if (state.sockets[sIdx]) { const o = state.sockets[sIdx]; state.gems[o.type][o.lv - 1]++; }
+        state.gems[type][idx]--; state.sockets[sIdx] = { type, lv: idx + 1 };
+        sfx.playDropBeam(); saveGame(); updateAllUI(); renderTab(); syncMyPlayerToCloud();
+    }
+    function unsocketGem(sIdx) {
+        const s = state.sockets[sIdx]; if (!s) return;
+        state.gems[s.type][s.lv - 1]++; state.sockets[sIdx] = null;
+        saveGame(); updateAllUI(); renderTab();
+    }
+    function upgradeBeast(kind) {
+        const lv = kind === 'lv' ? state.beast.lv : state.beast.speedLv, cost = Math.floor(3 + lv * 3);
+        if (state.beastSoul < cost) return;
+        state.beastSoul -= cost;
+        if (kind === 'lv') state.beast.lv++; else state.beast.speedLv++;
+        sfx.playForge(); saveGame(); updateAllUI(); renderTab();
+    }
+    function doRebirth() {
+        const pts = Math.max(1, Math.floor((state.maxFloor - 18) * 1.5));
+        showModal('🌀 轉生覺醒確認', `確定要轉生回到第 1 層嗎？\n將獲得 ${pts} 點轉生點數，保留傳奇神裝、寶石與白虎神獸，並永久提升全屬性倍率！`, () => {
+            state.rebirthCount++; state.rebirthPoints += pts;
+            state.currentFloor = 1; state.maxFloor = 1; state.floorKills = {};
+            state.level = 1; state.exp = 0; state.gold = 200;
+            sfx.playUnlock(); spawnMonster(false); saveGame(); updateAllUI(); renderTab(); syncMyPlayerToCloud();
+            addLog(`<span class="text-purple-400 font-bold">🌀 轉生覺醒成功！獲得 ${pts} 轉生點數！</span>`);
+        });
+    }
+    function buyRebirthUpgrade(kind) {
+        if (state.rebirthPoints < 1) return;
+        state.rebirthPoints--; state.rebirthUpgrades[kind]++;
+        sfx.playForge(); saveGame(); updateAllUI(); renderTab(); syncMyPlayerToCloud();
+    }
+    function setRankSort(mode) { rankSortBy = mode; renderTab(); }
+
+    function renderTab() {
+        const box = document.getElementById('panel-content');
+        box.innerHTML = '';
+        const slotNames = { weapon: '武器', armor: '防具', ring: '飾品' };
+
+        if (currentTab === 'enhance') {
+            ['weapon', 'armor', 'ring'].forEach(slot => {
+                const cur = state.equip[slot], eq = EQUIP_TIERS[slot][cur.tier];
+                const cGold = Math.floor(35 * Math.pow(1.4, cur.lv)), cStone = Math.floor(1 + cur.lv * 0.8);
+                const can = state.gold >= cGold && state.stone >= cStone;
+                box.innerHTML += `
+                <div class="p-3 rounded-lg bg-stone-950/85 border rarity-${eq.rarity} space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-legend font-bold text-sm">${eq.name} <span class="text-amber-400">+${cur.lv}</span></div>
+                            <div class="text-[11px] text-stone-400">${slotNames[slot]} · 無限強化成長</div>
+                        </div>
+                        <button onclick="enhanceEquip('${slot}')" ${can ? '' : 'disabled'} class="legend-btn px-3 py-1.5 rounded text-xs font-bold text-amber-300">🔨 強化 +1</button>
+                    </div>
+                    <div class="text-[11px] bg-black/45 px-2 py-1 rounded text-stone-300">消耗：💰 <span class="${state.gold >= cGold ? 'text-amber-400' : 'text-red-400'}">${cGold.toLocaleString()}</span> ｜ 💠 <span class="${state.stone >= cStone ? 'text-sky-300' : 'text-red-400'}">${cStone}</span></div>
+                </div>`;
+            });
+        } else if (currentTab === 'forge') {
+            ['weapon', 'armor', 'ring'].forEach(slot => {
+                const cur = state.equip[slot], list = EQUIP_TIERS[slot], eq = list[cur.tier], next = list[cur.tier + 1];
+                const can = next && state.gold >= next.costGold && state.iron >= next.costIron;
+                box.innerHTML += `
+                <div class="p-3 rounded-lg bg-stone-950/85 border-2 rarity-${eq.rarity} space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-legend font-bold text-sm">${eq.name} <span class="text-amber-400">+${cur.lv}</span></div>
+                            <div class="text-[11px] text-stone-400">${slotNames[slot]} · 階級 ${cur.tier + 1}/${list.length}</div>
+                        </div>
+                        ${next ? `<button onclick="forgeNextEquip('${slot}')" ${can ? '' : 'disabled'} class="legend-btn px-3 py-1.5 rounded text-xs font-bold text-orange-300">🔥 鍛造【${next.name}】</button>` : '<span class="text-xs text-red-400 font-bold">終極神裝</span>'}
+                    </div>
+                    ${next ? `<div class="text-[11px] bg-black/45 px-2 py-1 rounded text-stone-300">消耗：💰 <span class="${state.gold >= next.costGold ? 'text-amber-400' : 'text-red-400'}">${next.costGold.toLocaleString()}</span> ｜ 🪨 <span class="${state.iron >= next.costIron ? 'text-stone-100' : 'text-red-400'}">${next.costIron}</span></div>` : ''}
+                </div>`;
+            });
+        } else if (currentTab === 'gems') {
+            if (state.maxFloor < 10) { box.innerHTML = `<div class="p-6 text-center text-stone-400 text-sm">🔒 抵達第 10 層解鎖寶石三合一與鑲嵌系統！</div>`; return; }
+            const sHtml = state.sockets.map((s, i) => s
+                ? `<button onclick="unsocketGem(${i})" class="p-2 rounded bg-stone-900 border border-purple-500 text-xs text-center hover:bg-red-950/50">
+                     <div class="text-lg">${GEM_TYPES[s.type].icon}</div>
+                     <div class="font-bold" style="color:${GEM_TYPES[s.type].color}">${s.lv}級${GEM_TYPES[s.type].name}</div>
+                     <div class="text-[10px] text-stone-400">${GEM_TYPES[s.type].stat}+${GEM_TYPES[s.type].perLv * s.lv}%</div>
+                   </button>`
+                : `<div class="p-2 rounded bg-stone-950 border border-dashed border-stone-700 text-xs text-stone-500 flex items-center justify-center">空槽位</div>`).join('');
+            box.innerHTML = `<div class="text-xs font-bold text-purple-300 mb-1">已鑲嵌寶石 (點擊卸下)</div><div class="grid grid-cols-3 gap-2 mb-3">${sHtml}</div>`;
+            ['red', 'blue', 'yellow'].forEach(type => {
+                const g = GEM_TYPES[type];
+                let rows = '';
+                state.gems[type].forEach((cnt, idx) => {
+                    if (cnt <= 0) return;
+                    rows += `<div class="flex items-center justify-between bg-black/40 px-2 py-1 rounded text-xs">
+                        <span style="color:${g.color}">${g.icon} ${idx + 1}級${g.name} <strong class="text-white">x${cnt}</strong></span>
+                        <div class="flex gap-1">
+                            <button onclick="socketGem('${type}',${idx})" class="legend-btn px-2 py-0.5 rounded text-[11px]">鑲嵌</button>
+                            ${idx < 4 && cnt >= 3 ? `<button onclick="synthGem('${type}',${idx})" class="legend-btn px-2 py-0.5 rounded text-[11px] text-purple-300">3合1</button>` : ''}
+                        </div></div>`;
+                });
+                box.innerHTML += `<div class="p-2.5 rounded-lg bg-stone-950/85 border border-stone-800 space-y-1.5"><div class="text-xs font-bold" style="color:${g.color}">${g.icon} ${g.name} (${g.stat})</div>${rows || '<div class="text-[11px] text-stone-500">暫無庫存，第 10 層起掉落</div>'}</div>`;
+            });
+        } else if (currentTab === 'beast') {
+            if (state.maxFloor < 15) { box.innerHTML = `<div class="p-6 text-center text-stone-400 text-sm">🔒 抵達第 15 層解鎖道士神獸【白虎】！</div>`; return; }
+            const lvC = Math.floor(3 + state.beast.lv * 3), spC = Math.floor(3 + state.beast.speedLv * 3);
+            box.innerHTML = `
+            <div class="p-3 rounded-lg bg-stone-950/85 border border-sky-700 space-y-3">
+                <div class="flex justify-between items-center">
+                    <div class="font-legend font-bold text-sky-300 text-base">🐯 道士白虎神獸</div>
+                    <div class="text-xs bg-stone-900 px-2 py-1 rounded border border-sky-800">👻 獸魂：<strong class="text-sky-300">${state.beastSoul}</strong></div>
+                </div>
+                <div class="flex justify-between items-center bg-black/40 p-2 rounded text-xs">
+                    <div>神獸等級 <strong class="text-amber-300">Lv.${state.beast.lv}</strong><div class="text-[10px] text-stone-400">每次造成主角 ${40 + state.beast.lv * 18}% 攻擊</div></div>
+                    <button onclick="upgradeBeast('lv')" ${state.beastSoul >= lvC ? '' : 'disabled'} class="legend-btn px-3 py-1.5 rounded font-bold text-sky-300">升級 (👻${lvC})</button>
+                </div>
+                <div class="flex justify-between items-center bg-black/40 p-2 rounded text-xs">
+                    <div>攻擊速度 <strong class="text-amber-300">Lv.${state.beast.speedLv}</strong><div class="text-[10px] text-stone-400">每 ${Math.max(0.45, 1.8 - state.beast.speedLv * 0.12).toFixed(2)} 秒攻擊</div></div>
+                    <button onclick="upgradeBeast('speed')" ${state.beastSoul >= spC ? '' : 'disabled'} class="legend-btn px-3 py-1.5 rounded font-bold text-sky-300">提速 (👻${spC})</button>
+                </div>
+            </div>`;
+        } else if (currentTab === 'rebirth') {
+            if (state.maxFloor < 20 && state.rebirthCount === 0) { box.innerHTML = `<div class="p-6 text-center text-stone-400 text-sm">🔒 抵達第 20 層解鎖轉生無盡爬塔！</div>`; return; }
+            const can = state.maxFloor >= 20, pts = Math.max(1, Math.floor((state.maxFloor - 18) * 1.5));
+            box.innerHTML = `
+            <div class="p-3 rounded-lg bg-stone-950/85 border border-purple-600 space-y-3">
+                <div class="flex justify-between items-center">
+                    <div class="font-legend font-bold text-purple-300 text-base">🌀 轉生覺醒 (已轉生 ${state.rebirthCount} 次)</div>
+                    <div class="text-xs bg-stone-900 px-2 py-1 rounded border border-purple-700">點數：<strong class="text-purple-300">${state.rebirthPoints}</strong></div>
+                </div>
+                <button onclick="doRebirth()" ${can ? '' : 'disabled'} class="w-full legend-btn py-2 rounded font-bold text-sm text-purple-300 border-purple-500">
+                    ${can ? `🌀 立即轉生 (獲得 +${pts} 點，保留神裝)` : '需再次達到第 20 層'}
+                </button>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center bg-black/40 p-2 rounded text-xs">
+                        <div>永久全攻擊倍率 (+${state.rebirthUpgrades.atkMult * 35}%)</div>
+                        <button onclick="buyRebirthUpgrade('atkMult')" ${state.rebirthPoints >= 1 ? '' : 'disabled'} class="legend-btn px-2.5 py-1 rounded">強化 (1點)</button>
+                    </div>
+                    <div class="flex justify-between items-center bg-black/40 p-2 rounded text-xs">
+                        <div>永久掉落倍率 (+${state.rebirthUpgrades.dropMult * 40}%)</div>
+                        <button onclick="buyRebirthUpgrade('dropMult')" ${state.rebirthPoints >= 1 ? '' : 'disabled'} class="legend-btn px-2.5 py-1 rounded">強化 (1點)</button>
+                    </div>
+                </div>
+            </div>`;
+        } else if (currentTab === 'rank') {
+            const myId = getMyPlayerId();
+            const sorted = [...cloudPlayers].sort((a, b) => {
+                if (rankSortBy === 'floor') {
+                    if ((b.rebirthCount || 0) !== (a.rebirthCount || 0)) return (b.rebirthCount || 0) - (a.rebirthCount || 0);
+                    if ((b.maxFloor || 1) !== (a.maxFloor || 1)) return (b.maxFloor || 1) - (a.maxFloor || 1);
+                    return (b.power || 0) - (a.power || 0);
+                }
+                return (b.power || 0) - (a.power || 0);
+            });
+
+            let html = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="font-legend font-bold text-amber-400 text-sm">🏆 全服榮耀排行榜</div>
+                <div class="flex gap-1 text-[11px]">
+                    <button onclick="setRankSort('floor')" class="px-2 py-1 rounded border ${rankSortBy === 'floor' ? 'bg-amber-900/80 border-amber-400 text-amber-200 font-bold' : 'bg-stone-900 border-stone-700 text-stone-400'}">按層數/轉生</button>
+                    <button onclick="setRankSort('power')" class="px-2 py-1 rounded border ${rankSortBy === 'power' ? 'bg-amber-900/80 border-amber-400 text-amber-200 font-bold' : 'bg-stone-900 border-stone-700 text-stone-400'}">按綜合戰力</button>
+                </div>
+            </div>`;
+
+            if (sorted.length === 0) {
+                html += `<div class="p-6 text-center text-stone-500 text-xs">暫無上榜勇士，快去衝層成為全服第一！</div>`;
+            } else {
+                html += `<div class="space-y-1.5">` + sorted.map((p, idx) => {
+                    const isMe = p.id === myId;
+                    const rankBadge = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+                    return `
+                    <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${isMe ? 'bg-amber-950/60 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-stone-950/80 border-stone-800'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 text-center font-bold ${idx < 3 ? 'text-lg' : 'text-xs text-stone-400'}">${rankBadge}</span>
+                            <div class="truncate">
+                                <div class="font-bold text-xs sm:text-sm ${isMe ? 'text-amber-300' : 'text-stone-100'} truncate">
+                                    ${escapeHtml(p.name || '無名氏')} ${isMe ? '<span class="text-[10px] bg-amber-500 text-black px-1 rounded ml-1">你</span>' : ''}
+                                </div>
+                                <div class="text-[10px] text-stone-400">${escapeHtml(p.weaponTitle || '木劍+0')} · 轉生 ${p.rebirthCount || 0}</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-bold text-amber-400">第 ${p.maxFloor || 1} 層</div>
+                            <div class="text-[11px] font-mono text-red-400">戰力 ${(p.power || 0).toLocaleString()}</div>
+                        </div>
+                    </div>`;
+                }).join('') + `</div>`;
+            }
+            box.innerHTML = html;
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /**
+     * =========================================================================
+     * 8. 新進用戶強制改名系統
+     * =========================================================================
+     */
+    function openNameModal(allowCancel = false) {
+        const m = document.getElementById('name-modal');
+        const inp = document.getElementById('input-player-name');
+        const cBtn = document.getElementById('btn-name-cancel');
+        inp.value = state.playerName || '';
+        document.getElementById('name-error').classList.add('hidden');
+        cBtn.classList.toggle('hidden', !allowCancel);
+        m.classList.remove('hidden'); m.classList.add('flex');
+        setTimeout(() => inp.focus(), 50);
+    }
+    function closeNameModal() {
+        const m = document.getElementById('name-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function submitPlayerName() {
+        const val = document.getElementById('input-player-name').value.trim();
+        const err = document.getElementById('name-error');
+        if (val.length < 2 || val.length > 12) {
+            err.classList.remove('hidden'); return;
+        }
+        state.playerName = val;
+        saveGame();
+        closeNameModal();
+        updateAllUI();
+        syncMyPlayerToCloud();
+        sfx.playUnlock();
+        addLog(`<span class="text-amber-300 font-bold">⚔️ 傳奇名號【${escapeHtml(val)}】已刻錄於瑪法大陸！</span>`);
+    }
+
+    /**
+     * =========================================================================
+     * 9. 專屬管理員後台系統 (數據總覽 / 玩家管理 / 系統公告)
+     * =========================================================================
+     */
+    function openAdminGate() {
+        document.getElementById('input-admin-pwd').value = '';
+        document.getElementById('admin-pwd-err').classList.add('hidden');
+        const m = document.getElementById('admin-gate-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+        setTimeout(() => document.getElementById('input-admin-pwd').focus(), 50);
+    }
+    function closeAdminGate() {
+        const m = document.getElementById('admin-gate-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function verifyAdminPwd() {
+        const pwd = document.getElementById('input-admin-pwd').value;
+        const target = cloudConfig.adminPassword || 'admin888';
+        if (pwd === target) {
+            closeAdminGate();
+            const m = document.getElementById('admin-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            switchAdminTab('overview');
+        } else {
+            document.getElementById('admin-pwd-err').classList.remove('hidden');
+        }
+    }
+    function closeAdminPanel() {
+        const m = document.getElementById('admin-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function switchAdminTab(tab) {
+        currentAdminTab = tab;
+        ['overview', 'players', 'settings'].forEach(t => {
+            document.getElementById(`atab-${t}`).className = t === tab
+                ? 'py-2.5 text-amber-400 border-b-2 border-amber-400 bg-stone-950/60'
+                : 'py-2.5 text-stone-400 hover:text-stone-200';
+        });
+        renderAdminTab();
+    }
+
+    function renderAdminTab() {
+        const box = document.getElementById('admin-content');
+        if (currentAdminTab === 'overview') {
+            const now = Date.now();
+            const online = Math.max(1, cloudPlayers.filter(p => (now - (p.lastActive || 0)) <= 120000).length);
+            const maxF = cloudPlayers.reduce((m, p) => Math.max(m, p.maxFloor || 1), 1);
+
+            const visitRows = cloudVisits.slice(0, 20).map(v => `
+                <tr class="border-b border-stone-800/80 text-xs">
+                    <td class="py-1.5 px-2 text-stone-400 font-mono">${new Date(v.time || Date.now()).toLocaleString('zh-HK')}</td>
+                    <td class="py-1.5 px-2 text-amber-200">${escapeHtml(v.name || '未命名訪客')}</td>
+                    <td class="py-1.5 px-2 text-stone-300">${escapeHtml(v.device || '未知')}</td>
+                    <td class="py-1.5 px-2 text-stone-400 truncate max-w-[140px]">${escapeHtml(v.referrer || '直接訪問')}</td>
+                </tr>`).join('');
+
+            box.innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3 rounded-lg bg-stone-950 border border-amber-800/60 text-center">
+                    <div class="text-xs text-stone-400">👁️ 總鏈接點擊</div>
+                    <div class="text-2xl font-mono font-bold text-amber-400 mt-1">${(cloudConfig.totalClicks || 1).toLocaleString()}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-stone-950 border border-stone-700 text-center">
+                    <div class="text-xs text-stone-400">👥 總註冊玩家</div>
+                    <div class="text-2xl font-mono font-bold text-stone-100 mt-1">${cloudPlayers.length}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-stone-950 border border-emerald-800/60 text-center">
+                    <div class="text-xs text-stone-400">🟢 當前在線</div>
+                    <div class="text-2xl font-mono font-bold text-emerald-400 mt-1">${online}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-stone-950 border border-red-800/60 text-center">
+                    <div class="text-xs text-stone-400">🗼 全服最高層數</div>
+                    <div class="text-2xl font-mono font-bold text-red-400 mt-1">第 ${maxF} 層</div>
+                </div>
+            </div>
+            <div class="bg-stone-950 rounded-lg border border-stone-800 overflow-hidden">
+                <div class="px-3 py-2 bg-stone-900 text-xs font-bold text-amber-400 border-b border-stone-800">🕒 最近訪客點擊紀錄 (最新 20 筆)</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-stone-900/60 text-[11px] text-stone-400">
+                            <tr><th class="py-1.5 px-2">時間</th><th class="py-1.5 px-2">訪客名稱</th><th class="py-1.5 px-2">裝置</th><th class="py-1.5 px-2">來源</th></tr>
+                        </thead>
+                        <tbody>${visitRows || '<tr><td colspan="4" class="p-4 text-center text-stone-500 text-xs">暫無紀錄</td></tr>'}</tbody>
+                    </table>
+                </div>
+            </div>`;
+        } else if (currentAdminTab === 'players') {
+            const q = adminSearchQuery.toLowerCase();
+            const filtered = cloudPlayers.filter(p => (p.name || '').toLowerCase().includes(q));
+            const rows = filtered.map(p => `
+                <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <div class="font-bold text-amber-300">${escapeHtml(p.name || '未命名')} <span class="text-stone-500 font-normal">(${p.id.slice(0,8)})</span></div>
+                        <div class="text-stone-400">層數: <strong class="text-white">${p.maxFloor || 1}F</strong> · 轉生: ${p.rebirthCount || 0} · 戰力: <strong class="text-red-400">${(p.power || 0).toLocaleString()}</strong> · 金幣: ${(p.gold || 0).toLocaleString()}</div>
+                        <div class="text-[10px] text-stone-500">最後活躍: ${p.lastActive ? new Date(p.lastActive).toLocaleString('zh-HK') : '未知'}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="adminBoostPlayer('${p.id}', 5)" class="legend-btn px-2 py-1 rounded text-[11px] text-emerald-300">+5層</button>
+                        <button onclick="adminDeletePlayer('${p.id}')" class="legend-btn px-2 py-1 rounded text-[11px] text-red-400 border-red-800">刪除</button>
+                    </div>
+                </div>`).join('');
+
+            box.innerHTML = `
+            <div class="flex gap-2">
+                <input type="text" value="${escapeHtml(adminSearchQuery)}" oninput="adminSearchPlayer(this.value)" placeholder="🔍 搜尋玩家名號..."
+                    class="flex-1 bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <div class="space-y-2">${rows || '<div class="text-center text-stone-500 text-xs py-6">找不到符合的玩家</div>'}</div>`;
+        } else if (currentAdminTab === 'settings') {
+            box.innerHTML = `
+            <div class="space-y-4">
+                <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 space-y-2">
+                    <div class="text-xs font-bold text-amber-400">📢 全服跑馬燈公告 (留空則隱藏)</div>
+                    <input id="admin-input-ann" type="text" value="${escapeHtml(cloudConfig.announcement || '')}" placeholder="輸入全服公告內容..."
+                        class="w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-xs text-white">
+                    <button onclick="adminSaveAnnouncement()" class="legend-btn px-4 py-1.5 rounded text-xs font-bold text-amber-300">發布 / 更新公告</button>
+                </div>
+                <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 space-y-2">
+                    <div class="text-xs font-bold text-amber-400">🔑 修改後台管理員密碼</div>
+                    <input id="admin-input-newpwd" type="password" placeholder="輸入新密碼 (至少 4 碼)"
+                        class="w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-xs text-white">
+                    <button onclick="adminChangePassword()" class="legend-btn px-4 py-1.5 rounded text-xs font-bold text-amber-300">更新密碼</button>
+                </div>
+                <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 flex flex-wrap gap-2">
+                    <button onclick="adminExportJson()" class="legend-btn px-4 py-2 rounded text-xs font-bold text-sky-300">📥 一鍵匯出 JSON 數據</button>
+                    <button onclick="adminResetClicks()" class="legend-btn px-4 py-2 rounded text-xs font-bold text-red-400 border-red-800">🔄 重置鏈接點擊數為 0</button>
+                </div>
+            </div>`;
+        }
+    }
+
+    function adminSearchPlayer(val) { adminSearchQuery = val; renderAdminTab(); }
+
+    async function adminBoostPlayer(uid, addFloors) {
+        const p = cloudPlayers.find(x => x.id === uid);
+        if (!p) return;
+        const newFloor = (p.maxFloor || 1) + addFloors;
+        const newPower = (p.power || 100) + addFloors * 500;
+        if (useCloud && currentUser) {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', uid), { maxFloor: newFloor, power: newPower });
+        } else {
+            const mock = loadMockCloud();
+            if (mock.players[uid]) { mock.players[uid].maxFloor = newFloor; mock.players[uid].power = newPower; saveMockCloud(mock); syncFromMock(mock); renderAdminTab(); }
+        }
+    }
+
+    async function adminDeletePlayer(uid) {
+        if (useCloud && currentUser) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', uid));
+        } else {
+            const mock = loadMockCloud();
+            delete mock.players[uid]; saveMockCloud(mock); syncFromMock(mock); renderAdminTab();
+        }
+    }
+
+    async function adminSaveAnnouncement() {
+        const txt = document.getElementById('admin-input-ann').value.trim();
+        if (useCloud && currentUser) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_config', 'main'), { announcement: txt }, { merge: true });
+        } else {
+            const mock = loadMockCloud(); mock.config.announcement = txt; saveMockCloud(mock); syncFromMock(mock);
+        }
+        showModal('系統提示', '全服公告已更新！', null, true);
+    }
+
+    async function adminChangePassword() {
+        const np = document.getElementById('admin-input-newpwd').value.trim();
+        if (np.length < 4) { showModal('錯誤', '新密碼至少需要 4 個字元！', null, true); return; }
+        if (useCloud && currentUser) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_config', 'main'), { adminPassword: np }, { merge: true });
+        } else {
+            const mock = loadMockCloud(); mock.config.adminPassword = np; saveMockCloud(mock); syncFromMock(mock);
+        }
+        showModal('系統提示', '管理員密碼已更新！', null, true);
+    }
+
+    async function adminResetClicks() {
+        if (useCloud && currentUser) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_config', 'main'), { totalClicks: 0 }, { merge: true });
+        } else {
+            const mock = loadMockCloud(); mock.config.totalClicks = 0; saveMockCloud(mock); syncFromMock(mock);
+        }
+        renderAdminTab();
+    }
+
+    function adminExportJson() {
+        const data = { exportedAt: new Date().toISOString(), config: cloudConfig, players: cloudPlayers, visits: cloudVisits };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `legend_tower_data_${Date.now()}.json`; a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    /**
+     * =========================================================================
+     * 10. 通用彈窗、事件綁定與主循環
+     * =========================================================================
+     */
+    function showModal(title, desc, onConfirm, singleBtn = false) {
+        const m = document.getElementById('custom-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        const cBtn = document.getElementById('modal-cancel');
+        cBtn.style.display = singleBtn ? 'none' : 'inline-block';
+        m.classList.remove('hidden'); m.classList.add('flex');
+        const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+        cBtn.onclick = close;
+        document.getElementById('modal-confirm').onclick = () => { close(); if (onConfirm) onConfirm(); };
+    }
+
+    document.getElementById('battle-stage').addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        if (qteTarget && Math.hypot(px - qteTarget.x, py - qteTarget.y) <= qteTarget.r + 18) {
+            qteTarget = null; dealDamage(3.5, 'qte'); return;
+        }
+        dealDamage(1.0, 'normal');
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT') return;
+        if (e.code === 'Space') { e.preventDefault(); dealDamage(1.0, 'normal'); }
+        if (e.key === '1') castFireSword();
+    });
+
+    document.getElementById('btn-fire-sword').addEventListener('click', castFireSword);
+    document.getElementById('btn-mute').addEventListener('click', () => sfx.toggleMute());
+    document.getElementById('btn-prev-floor').addEventListener('click', () => { if (state.currentFloor > 1) { state.currentFloor--; spawnMonster(false); saveGame(); updateAllUI(); } });
+    document.getElementById('btn-next-floor').addEventListener('click', () => { if (state.currentFloor < state.maxFloor) { state.currentFloor++; spawnMonster(false); saveGame(); updateAllUI(); } });
+    document.getElementById('btn-challenge-boss').addEventListener('click', () => { addLog(`<span class="text-red-500 font-bold">⚠️ 第 ${state.currentFloor} 層守關 BOSS 現身！</span>`); spawnMonster(true); });
+
+    function updateAutoBtn() {
+        const b = document.getElementById('btn-auto-atk'), d = document.getElementById('dot-auto-atk');
+        b.className = state.autoAtk ? 'px-2.5 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1 bg-amber-950/90 border-amber-400 text-amber-300' : 'px-2.5 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1 bg-stone-900/90 border-stone-600 text-stone-300';
+        d.className = state.autoAtk ? 'w-2 h-2 rounded-full bg-emerald-400 animate-ping' : 'w-2 h-2 rounded-full bg-stone-500';
+    }
+    document.getElementById('btn-auto-atk').addEventListener('click', () => { state.autoAtk = !state.autoAtk; updateAutoBtn(); saveGame(); });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        showModal('重置進度', '確定要清除本地遊戲進度並重新開始嗎？', () => {
+            localStorage.removeItem(LOCAL_SAVE_KEY);
+            state = getDefaultState(); rage = 0; playerHp = getPlayerStats().maxHp;
+            spawnMonster(false); updateAutoBtn(); updateAllUI(); renderTab();
+            openNameModal(false);
+        });
+    });
+
+    // 將 HTML onclick 需要呼叫的函式掛載到 window
+    Object.assign(window, {
+        switchTab, enhanceEquip, forgeNextEquip, synthGem, socketGem, unsocketGem,
+        upgradeBeast, doRebirth, buyRebirthUpgrade, setRankSort,
+        openNameModal, closeNameModal, submitPlayerName,
+        openAdminGate, closeAdminGate, verifyAdminPwd, closeAdminPanel, switchAdminTab,
+        adminSearchPlayer, adminBoostPlayer, adminDeletePlayer,
+        adminSaveAnnouncement, adminChangePassword, adminResetClicks, adminExportJson
+    });
+
+    // 主邏輯計時器 (100ms)
+    setInterval(() => {
+        const dt = 0.1;
+        if (!monster || monster.hp <= 0) return;
+        const st = getPlayerStats();
+
+        if (state.autoAtk) {
+            autoAtkTimer += dt;
+            if (autoAtkTimer >= 0.45 / st.atkSpeed) { autoAtkTimer = 0; dealDamage(1.0, 'normal'); }
+        }
+        if (state.maxFloor >= 15) {
+            beastAtkTimer += dt;
+            const cd = Math.max(0.45, 1.8 - state.beast.speedLv * 0.12);
+            if (beastAtkTimer >= cd) {
+                beastAtkTimer = 0; beastRecoil = 14;
+                beastShots.push({ x: cW * 0.28, y: cH * 0.58, vx: 14, vy: -1.5 });
+                dealDamage(0.4 + state.beast.lv * 0.18, 'beast');
+            }
+        }
+        if (isBossFight && state.currentFloor % 5 === 0 && !qteTarget && Math.random() < 0.035) {
+            qteTarget = { x: cW * 0.58 + (Math.random() - 0.5) * 90, y: cH * 0.5 + (Math.random() - 0.5) * 60, r: 24, life: 1.0 };
+        }
+        monsterAtkTimer += dt;
+        if (monsterAtkTimer >= 1.6) {
+            monsterAtkTimer = 0;
+            playerHp -= monster.atk;
+            if (playerHp <= 0) {
+                playerHp = st.maxHp;
+                addLog('<span class="text-red-400">💀 力竭重傷！已回安全區補滿血！</span>');
+                if (isBossFight) spawnMonster(false);
+            }
+            updateAllUI();
+        }
+    }, 100);
+
+    // 在線心跳機制 (每 30 秒同步一次在線狀態)
+    setInterval(() => {
+        if (state.playerName) syncMyPlayerToCloud();
+    }, 30000);
+
+    // 啟動遊戲
+    window.onload = async function () {
+        loadGame();
+        resizeCanvas();
+        playerHp = getPlayerStats().maxHp;
+        spawnMonster(false);
+        updateAutoBtn();
+        updateAllUI();
+        renderTab();
+        renderLoop();
+
+        await initCloud();
+        if (!state.playerName) {
+            openNameModal(false);
+        } else {
+            syncMyPlayerToCloud();
+        }
+    };
+    </script>
+</body>
+</html>
